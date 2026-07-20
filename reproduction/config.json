@@ -1,5 +1,5 @@
 {
-  "policy": "continuous",
+  "policy": "batch",
   "model": "Qwen/Qwen2.5-3B-Instruct",
   "benchmark_id": "ws_en_018",
   "parallel_agents": 8,
