@@ -1,0 +1,8 @@
+{
+  "policy": "continuous",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "benchmark_id": "ws_en_018",
+  "parallel_agents": 8,
+  "seeds": [11, 29, 47],
+  "max_new_tokens": 160
+}
