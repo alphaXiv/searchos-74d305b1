@@ -144,7 +144,7 @@ def _load_tasks(seed: int) -> list[Task]:
     full_source = "\n".join(lines)
     # Vary only source-view length, mimicking heterogeneous page sizes. Every
     # task retains the complete factual corpus and the same extraction target.
-    repeats = [1, 2, 3, 5, 8, 13, 21, 26, 32, 40]
+    repeats = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     tasks = []
     for row, repeat in zip(rows, repeats, strict=True):
         context = full_source + ("\n\nARCHIVED SOURCE APPENDIX:\n" + full_source) * repeat
