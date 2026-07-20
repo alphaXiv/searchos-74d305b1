@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "paper_id": "2607.15257",
+  "benchmark": "WideSearch/ws_en_018",
+  "deadline_seconds": 3.0,
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "parallel_agents_per_arm": 8,
+  "repetitions": 2,
+  "seeds_per_repetition": [11, 29, 47],
+  "continuous": {
+    "branch": "orx/continuous-normalized-evidence",
+    "commit": "2c8412d0ef7fce4edda293aca74e9bf25f91328d",
+    "run_ids": [
+      "80a2d9a4-25ad-4520-8ad0-7cc848a33bd9",
+      "202af359-73c4-48cc-9e6e-963656f7e8a7"
+    ],
+    "elapsed_seconds": [3.8235216620, 3.2797405021, 3.1346170208, 3.8423169511, 3.3093596511, 3.1780689242],
+    "idle_slot_fraction": [0.3190576246, 0.3741116306, 0.3380140395, 0.3252796682, 0.3751676164, 0.3507645783],
+    "deadline_item_f1": [0.8888888889, 0.9473684211, 0.9473684211, 0.8888888889, 0.9473684211, 0.9473684211],
+    "deadline_row_f1": [0.8888888889, 0.9473684211, 0.9473684211, 0.8888888889, 0.9473684211, 0.9473684211],
+    "full_item_f1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+    "full_row_f1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+    "model_calls": [10, 10, 10, 10, 10, 10]
+  },
+  "batch": {
+    "branch": "orx/batch-dispatch-control",
+    "commit": "3b5d3a8dda8ec82355c56ecce3f86b085358fb0d",
+    "run_ids": [
+      "3ee19427-9d2d-46e8-bcda-5b46c592ed64",
+      "3aa4f011-7b36-4d66-9007-923ad215ca38"
+    ],
+    "elapsed_seconds": [4.3640921060, 3.8197871163, 3.7348771538, 4.4293643502, 3.8060555840, 3.6916537229],
+    "idle_slot_fraction": [0.4051841148, 0.4711225943, 0.4556531391, 0.4090016482, 0.4536317718, 0.4338822966],
+    "deadline_item_f1": [0.8888888889, 0.8888888889, 0.8888888889, 0.8888888889, 0.8888888889, 0.8888888889],
+    "deadline_row_f1": [0.8888888889, 0.8888888889, 0.8888888889, 0.8888888889, 0.8888888889, 0.8888888889],
+    "full_item_f1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+    "full_row_f1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+    "model_calls": [10, 10, 10, 10, 10, 10]
+  },
+  "aggregate": {
+    "continuous_elapsed_seconds": 3.4279374519,
+    "batch_elapsed_seconds": 3.9743050055,
+    "elapsed_reduction_percent": 13.74749932,
+    "continuous_idle_slot_fraction": 0.3470658596,
+    "batch_idle_slot_fraction": 0.4380792608,
+    "idle_fraction_reduction_percentage_points": 9.10134012,
+    "continuous_deadline_item_f1": 0.9278752437,
+    "batch_deadline_item_f1": 0.8888888889,
+    "deadline_item_f1_gain_percentage_points": 3.898635478,
+    "continuous_deadline_row_f1": 0.9278752437,
+    "batch_deadline_row_f1": 0.8888888889,
+    "deadline_row_f1_gain_percentage_points": 3.898635478,
+    "model_calls_per_seed_each_policy": 10
+  },
+  "compute": {
+    "backend": "kubernetes",
+    "gpu_model": "NVIDIA RTX PRO 6000 Blackwell",
+    "gpu_count_per_arm": 8,
+    "peak_concurrent_gpu_count": 16,
+    "campaign_started_utc": "2026-07-20T23:16:52Z",
+    "campaign_finished_utc": "2026-07-20T23:34:05Z",
+    "wall_hours": 0.287
+  }
+}

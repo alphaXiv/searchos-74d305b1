@@ -1,3 +1,29 @@
+# SearchOS-V1 scheduling reproduction
+
+[![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/alphaXiv/searchos-74d305b1/blob/main/notebooks/searchos_scheduling_reproduction.py)
+
+We tested the paper's claim that continuous pipeline dispatch improves completeness and efficiency over synchronized batch dispatch. On public WideSearch case `ws_en_018`, using the same cached CBO/Treasury corpus, Qwen2.5-3B-Instruct model, eight agents, three seeds, official scorer, and task budget in both arms, continuous reached **0.9279 item and row F1 at 3.0 s versus 0.8889 for batch (+3.90 points)**. It also cut full-completion time from **3.974 s to 3.428 s (−13.75%)** and idle-slot fraction from **43.81% to 34.71% (−9.10 points)** with **10 model calls in both arms**. Full-completion F1 was 1.000 for both, so the assessment is **partially reproduced**: the anytime and efficiency effects align, while a higher final quality ceiling was not observed.
+
+For comparison, the paper reports continuous versus batch **item F1 of 86.75 versus 79.66**, **elapsed time of 476.34 versus 629.13 seconds**, **utilization of 41.7% versus 34.6%**, and **296.6 versus 341.4 model calls**; it does not publish a dispatch-specific row-F1 comparison.
+
+This is a bounded substitution for the paper's proprietary GLM-5/live-search setup: one structured English case, an archived public government corpus, a local open model, and deterministic schema-bound unit normalization. Formal experiments ran on OpenResearch **Kubernetes** with **NVIDIA RTX PRO 6000 Blackwell** GPUs, 8 per arm and **16 peak concurrent GPUs**; the measured Kubernetes campaign wall time was **0.287 hours**.
+
+[Read the detailed report](reports/searchos-scheduling/report.md) · [Explore the self-contained notebook](notebooks/searchos_scheduling_reproduction.py) · [Inspect measured results](results/scheduling_summary.json)
+
+## Experiment log
+
+| Branch / experiment | Purpose or change | Exact run command | Assessment / outcome | Compute |
+|---|---|---|---|---|
+| `main` | Public report, notebook, result data, and upstream code | Not run as an experiment (publication surface) | Partially reproduced | Publication only |
+| [Continuous normalized evidence](https://github.com/alphaXiv/searchos-74d305b1/tree/orx/continuous-normalized-evidence) | Continuous refill with grounded normalization and a fixed 3 s checkpoint | `bash reproduction/run.sh` | 0.9279 deadline F1; 3.428 s; 34.71% idle | Kubernetes; 8× NVIDIA RTX PRO 6000 Blackwell per run |
+| [Batch dispatch control](https://github.com/alphaXiv/searchos-74d305b1/tree/orx/batch-dispatch-control) | One-line policy toggle to synchronized batches | `bash reproduction/run.sh` | 0.8889 deadline F1; 3.974 s; 43.81% idle | Kubernetes; 8× NVIDIA RTX PRO 6000 Blackwell per run |
+
+The two formal arms ran concurrently for 16-GPU peak allocation. See the report for paper numbers, paired uncertainty, setup failures, and evidence boundaries.
+
+---
+
+## Upstream SearchOS
+
 <div align="center">
 
 [中文](docs/README.zh.md) | **English** | [日本語](docs/README.ja.md) | [한국어](docs/README.ko.md)

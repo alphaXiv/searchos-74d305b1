@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="400" viewBox="0 0 1080 400" role="img" aria-labelledby="title desc">
+  <title id="title">Matched SearchOS scheduling results</title>
+  <desc id="desc">Continuous dispatch is faster, has less idle time, and reaches higher F1 by three seconds than batch dispatch, with equal model calls.</desc>
+  <rect width="1080" height="400" fill="#fbfcfe"/>
+  <style>
+    .h{font:700 24px system-ui,sans-serif;fill:#172033}.t{font:600 16px system-ui,sans-serif;fill:#34405a}.n{font:700 19px system-ui,sans-serif;fill:#172033}.s{font:14px system-ui,sans-serif;fill:#5d6880}.batch{fill:#a9b4c8}.cont{fill:#2474e5}.axis{stroke:#d9deea;stroke-width:1}
+  </style>
+  <text class="h" x="40" y="42">Six paired trajectories on WideSearch ws_en_018</text>
+  <text class="s" x="40" y="67">Mean across two repetitions × seeds 11, 29, 47 · 8 slots per arm · Qwen2.5-3B-Instruct</text>
+
+  <g transform="translate(40 100)">
+    <text class="t" x="0" y="0">End-to-end time ↓</text>
+    <line class="axis" x1="0" y1="120" x2="290" y2="120"/>
+    <text class="s" x="0" y="34">Batch</text><rect class="batch" x="72" y="16" width="218" height="26" rx="4"/><text class="n" x="300" y="37">3.974 s</text>
+    <text class="s" x="0" y="82">Continuous</text><rect class="cont" x="72" y="64" width="188" height="26" rx="4"/><text class="n" x="270" y="85">3.428 s</text>
+    <text class="n" x="72" y="145" fill="#2474e5">−13.75%</text>
+  </g>
+
+  <g transform="translate(400 100)">
+    <text class="t" x="0" y="0">Idle-slot fraction ↓</text>
+    <line class="axis" x1="0" y1="120" x2="270" y2="120"/>
+    <text class="s" x="0" y="34">Batch</text><rect class="batch" x="72" y="16" width="197" height="26" rx="4"/><text class="n" x="278" y="37">43.81%</text>
+    <text class="s" x="0" y="82">Continuous</text><rect class="cont" x="72" y="64" width="156" height="26" rx="4"/><text class="n" x="237" y="85">34.71%</text>
+    <text class="n" x="72" y="145" fill="#2474e5">−9.10 pp</text>
+  </g>
+
+  <g transform="translate(750 100)">
+    <text class="t" x="0" y="0">Item / row F1 at 3.0 s ↑</text>
+    <line class="axis" x1="0" y1="120" x2="250" y2="120"/>
+    <text class="s" x="0" y="34">Batch</text><rect class="batch" x="72" y="16" width="178" height="26" rx="4"/><text class="n" x="72" y="60">0.8889</text>
+    <text class="s" x="0" y="104">Continuous</text><rect class="cont" x="72" y="86" width="186" height="26" rx="4"/><text class="n" x="164" y="136">0.9279</text>
+    <text class="n" x="72" y="165" fill="#2474e5">+3.90 pp</text>
+  </g>
+
+  <rect x="40" y="316" width="1000" height="52" rx="8" fill="#eef5ff"/>
+  <text class="t" x="62" y="347">Model calls: 10 per seed in both policies · Full-completion item and row F1: 1.000 in both policies</text>
+</svg>
