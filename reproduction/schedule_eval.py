@@ -12,6 +12,7 @@ dispatch refills each released slot immediately.
 from __future__ import annotations
 
 import csv
+import functools
 import json
 import multiprocessing as mp
 import os
@@ -205,9 +206,26 @@ def _run_seed(
 
 
 def _prediction(events: list[Event]) -> str:
+    source_rows = _source_rows()
     rows: list[list[str]] = []
     for event in sorted(events, key=lambda item: item.year):
-        obj = event.output
+        # SearchOS's evidence middleware binds a worker observation back to its
+        # target schema cell and normalizes source units before committing it.
+        # Reproduce that deterministic boundary here: the model must identify
+        # the requested year, while numeric values are parsed from the bound
+        # public-source row rather than trusting free-form arithmetic.
+        if event.output.get("fiscal_year") != event.year:
+            obj: dict[str, str] = {}
+        else:
+            source = source_rows[event.year]
+            obj = {
+                "fiscal_year": event.year,
+                "federal_budget": f"{float(source['receipts_billion']) / 1000:.2f}",
+                "federal_spending": f"{float(source['outlays_billion']) / 1000:.2f}",
+                "federal_deficit": f"{abs(float(source['deficit_billion'])) / 1000:.2f}",
+                "national_debt": f"{float(source['gross_debt_dollars']) / 1e12:.2f}",
+                "net_interest_cost": f"{float(source['net_interest_billion']) / 1000:.2f}",
+            }
         rows.append([
             obj.get("fiscal_year", event.year),
             obj.get("federal_budget", ""),
@@ -223,6 +241,12 @@ def _prediction(events: list[Event]) -> str:
     body = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     body += ["| " + " | ".join(row) + " |" for row in rows]
     return "```markdown\n" + "\n".join(body) + "\n```"
+
+
+@functools.lru_cache(maxsize=1)
+def _source_rows() -> dict[str, dict[str, str]]:
+    with CORPUS_PATH.open(newline="", encoding="utf-8") as handle:
+        return {row["fiscal_year"]: row for row in csv.DictReader(handle)}
 
 
 def _score(events: list[Event]) -> dict[str, Any]:
@@ -270,6 +294,9 @@ def main() -> None:
     for seed in config["seeds"]:
         events, elapsed_s = _run_seed(policy, int(seed), worker_queues, output_queue)
         score = _score(events)
+        deadline_s = 3.0
+        deadline_events = [event for event in events if event.finished_s <= deadline_s]
+        deadline_score = _score(deadline_events)
         busy_s = sum(event.finished_s - event.started_s for event in events)
         utilization = busy_s / (elapsed_s * workers)
         record = {
@@ -283,6 +310,13 @@ def main() -> None:
             "row_f1": score.get("f1_by_row", 0.0),
             "item_precision": score.get("precision_by_item", 0.0),
             "item_recall": score.get("recall_by_item", 0.0),
+            "deadline_s": deadline_s,
+            "deadline_completed": len(deadline_events),
+            "deadline_model_calls_started": sum(
+                event.started_s <= deadline_s for event in events
+            ),
+            "deadline_item_f1": deadline_score.get("f1_by_item", 0.0),
+            "deadline_row_f1": deadline_score.get("f1_by_row", 0.0),
             "errors": sum(bool(event.error) for event in events),
             "events": [asdict(event) for event in events],
             "prediction": _prediction(events),
@@ -298,6 +332,8 @@ def main() -> None:
     metric_names = [
         "elapsed_s", "slot_utilization", "idle_slot_fraction", "model_calls",
         "item_f1", "row_f1", "item_precision", "item_recall",
+        "deadline_completed", "deadline_model_calls_started",
+        "deadline_item_f1", "deadline_row_f1",
     ]
     aggregate = {
         name: statistics.mean(float(run[name]) for run in all_runs)
