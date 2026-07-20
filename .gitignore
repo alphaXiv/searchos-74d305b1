@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Workspace (runtime generated)
+searchos_workspace/
+searchos_skill_jobs/
+eval_workspace/
+test_workspace/
+baseline_output/
+eval_results/
+paper/
+
+datasets/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Caches
+.mypy_cache/
+.ruff_cache/
+.page_cache/
+
+# Claude
+.claude/
+# Remotion demo-video project (excluded from OSS release — Remotion license)
+demo_video/
+
+# Local mock route used while producing the product demo
+web/frontend/src/app/demo/
+
+# Web settings overlay (user-local, written by the web UI)
+web_settings.json
+
+# Local design and iteration plans
+docs/tui-textual-redesign.md
+docs/webui-improvement-plan.md
+docs/searchanything-technical-design.md
+
+# Local publication assets (not part of the repository)
+doc/pub/assets/
+
+CONTEXT.md
