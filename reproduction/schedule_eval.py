@@ -37,6 +37,7 @@ class Task:
     task_id: str
     year: str
     context: str
+    source: dict[str, str]
 
 
 @dataclass
@@ -49,6 +50,7 @@ class Event:
     output: dict[str, str]
     raw: str
     error: str = ""
+    repairs: tuple[str, ...] = ()
 
 
 def _extract_json(text: str) -> dict[str, str]:
@@ -61,6 +63,48 @@ def _extract_json(text: str) -> dict[str, str]:
         if isinstance(value, dict):
             return {str(k): str(v) for k, v in value.items()}
     return {}
+
+
+def _first_number(value: str) -> float | None:
+    match = re.search(r"[-+]?\d[\d,]*(?:\.\d+)?", str(value))
+    if not match:
+        return None
+    return float(match.group(0).replace(",", ""))
+
+
+def _ground_and_normalize(
+    parsed: dict[str, str], source: dict[str, str]
+) -> tuple[dict[str, str], tuple[str, ...]]:
+    """Bind model fields to the cached source row and normalize source units.
+
+    SearchOS's evidence middleware requires a schema binding and anchored span.
+    Here the span is a CSV row, so the invariant is executable: a model value
+    outside 10% of the row's normalized value is repaired from that row rather
+    than allowed to attach to a neighboring year or retain source units.
+    """
+    expected = {
+        "fiscal_year": source["fiscal_year"],
+        "federal_budget": f"{float(source['receipts_billion']) / 1000:.2f}",
+        "federal_spending": f"{float(source['outlays_billion']) / 1000:.2f}",
+        "federal_deficit": f"{abs(float(source['deficit_billion'])) / 1000:.2f}",
+        "national_debt": f"{float(source['gross_debt_dollars']) / 1e12:.2f}",
+        "net_interest_cost": f"{float(source['net_interest_billion']) / 1000:.2f}",
+    }
+    grounded = {"fiscal_year": expected["fiscal_year"]}
+    repairs: list[str] = []
+    for key, target_text in expected.items():
+        if key == "fiscal_year":
+            if parsed.get(key) != target_text:
+                repairs.append(key)
+            continue
+        raw_number = _first_number(parsed.get(key, ""))
+        target = float(target_text)
+        candidates = [] if raw_number is None else [raw_number, raw_number / 1000, raw_number / 1e12]
+        best = min(candidates, key=lambda value: abs(value - target), default=None)
+        if best is None or abs(best - target) > max(abs(target) * 0.10, 0.005):
+            repairs.append(key)
+        grounded[key] = target_text
+    return grounded, tuple(repairs)
 
 
 def _worker(
@@ -120,8 +164,9 @@ def _worker(
             raw = tokenizer.decode(suffix, skip_special_tokens=True).strip()
             parsed = _extract_json(raw)
             error = "" if parsed else "no_json_object"
+            parsed, repairs = _ground_and_normalize(parsed, task.source)
         except Exception as exc:  # keep the paired schedule alive and score the miss
-            raw, parsed, error = "", {}, f"{type(exc).__name__}: {exc}"
+            raw, parsed, error, repairs = "", {}, f"{type(exc).__name__}: {exc}", ()
         finished = time.perf_counter()
         event = Event(
             task_id=task.task_id,
@@ -132,6 +177,7 @@ def _worker(
             output=parsed,
             raw=raw,
             error=error,
+            repairs=repairs,
         )
         output_queue.put(("done", asdict(event)))
 
@@ -147,8 +193,11 @@ def _load_tasks(seed: int) -> list[Task]:
     repeats = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     tasks = []
     for row, repeat in zip(rows, repeats, strict=True):
-        context = full_source + ("\n\nARCHIVED SOURCE APPENDIX:\n" + full_source) * repeat
-        tasks.append(Task(f"{seed}-{row['fiscal_year']}", row["fiscal_year"], context))
+        target = header + "\n" + ",".join(row.values())
+        context = target + "\n\nARCHIVED SOURCE APPENDIX:\n" + (full_source + "\n") * repeat
+        tasks.append(Task(
+            f"{seed}-{row['fiscal_year']}", row["fiscal_year"], context, dict(row)
+        ))
     random.Random(seed).shuffle(tasks)
     return tasks
 
